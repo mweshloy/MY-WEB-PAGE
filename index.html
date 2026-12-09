@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MWESH LOY — firefighter, Forex trader, and web developer portfolio.">
+  <meta name="theme-color" content="#0b0d12">
+  <title>MWESH LOY | Fire, Markets & Code</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-home">
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-mark"><span></span></div>
+  </div>
+
+  <header class="site-header" id="top">
+    <a class="brand" href="#home" aria-label="MWESH LOY home">
+      <span class="brand-mark">ML</span>
+      <span>MWESH LOY</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span></button>
+    <nav class="nav" id="main-nav" aria-label="Main navigation">
+      <a href="index.html" class="active">Home</a>
+      <a href="about.html">About</a>
+      <a href="trading.html">Trading</a>
+      <a href="projects.html">Projects</a>
+      <a href="tools.html">Tools</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch to light mode">◐</button>
+  </header>
+
+  <div class="ticker" aria-label="Market prices">
+    <div class="ticker-track">
+      <span><b>EURUSD</b> 1.0854 <em class="up">▲</em></span>
+      <span><b>GBPUSD</b> 1.2691 <em class="down">▼</em></span>
+      <span><b>XAUUSD</b> 2,347.20 <em class="up">▲</em></span>
+      <span><b>USDJPY</b> 156.42 <em class="down">▼</em></span>
+      <span><b>EURUSD</b> 1.0854 <em class="up">▲</em></span>
+      <span><b>GBPUSD</b> 1.2691 <em class="down">▼</em></span>
+      <span><b>XAUUSD</b> 2,347.20 <em class="up">▲</em></span>
+      <span><b>USDJPY</b> 156.42 <em class="down">▼</em></span>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <canvas id="market-canvas" aria-hidden="true"></canvas>
+      <div class="hero-glow"></div>
+      <div class="hero-copy reveal">
+        <p class="eyebrow"><span></span> Discipline in every domain</p>
+        <h1 id="hero-title">I operate in<br><span id="typing-text">three worlds.</span></h1>
+        <p class="hero-text">Firefighter. Forex trader. Web developer. I bring calm decisions, precise risk, and resilient systems to everything I build.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="projects.html">Explore my work <span>↗</span></a>
+          <a class="btn btn-outline" href="contact.html">Let’s connect</a>
+        </div>
+      </div>
+      <div class="hero-status reveal" aria-label="Professional focus areas">
+        <div><span>01</span><b>Firefighting</b><small>Prepared · Calm · Precise</small></div>
+        <div><span>02</span><b>Forex trading</b><small>Risk · Structure · Patience</small></div>
+        <div><span>03</span><b>Web developing</b><small>Design · Code · Systems</small></div>
+      </div>
+    </section>
+
+    <section class="about section" id="about" aria-labelledby="about-title">
+      <div class="section-heading reveal">
+        <p class="eyebrow"><span></span> About</p>
+        <h2 id="about-title">One mindset.<br>Three disciplines.</h2>
+      </div>
+      <div class="about-grid">
+        <article class="flip-card reveal"><div class="flip-inner"><div class="flip-front"><span>01</span><h3>Firefighter</h3><p>Respond under pressure.</p></div><div class="flip-back"><h3>Firefighter</h3><p>Trained to assess rapidly, communicate clearly, and act with discipline when every decision matters.</p></div></div></article>
+        <article class="flip-card reveal"><div class="flip-inner"><div class="flip-front"><span>02</span><h3>Trader</h3><p>Protect capital first.</p></div><div class="flip-back"><h3>Trader</h3><p>Market analysis built around Smart Money Concepts, risk management, and repeatable execution.</p></div></div></article>
+        <article class="flip-card reveal"><div class="flip-inner"><div class="flip-front"><span>03</span><h3>Developer</h3><p>Build useful systems.</p></div><div class="flip-back"><h3>Developer</h3><p>Modern, accessible interfaces supported by clean structure and practical JavaScript functionality.</p></div></div></article>
+      </div>
+    </section>
+
+    <section class="trading section" id="trading" aria-labelledby="trading-title">
+      <div class="section-heading reveal">
+        <p class="eyebrow"><span></span> Trading</p>
+        <h2 id="trading-title">Read structure.<br>Manage risk.</h2>
+      </div>
+
+      <div class="concept-tabs reveal" role="tablist" aria-label="Trading concepts">
+        <button class="concept-tab active" type="button" role="tab" aria-selected="true" data-concept="smc">Smart Money</button>
+        <button class="concept-tab" type="button" role="tab" aria-selected="false" data-concept="zones">Supply & Demand</button>
+        <button class="concept-tab" type="button" role="tab" aria-selected="false" data-concept="liquidity">Liquidity</button>
+      </div>
+
+      <div class="concept-panel reveal" id="concept-panel">
+        <div class="concept-copy">
+          <p class="panel-label" id="concept-label">Institutional structure</p>
+          <h3 id="concept-name">Smart Money Concepts</h3>
+          <p id="concept-description">Map liquidity, identify displacement, and wait for price to return to a defined order block.</p>
+          <ul id="concept-list"><li>Liquidity pool</li><li>Break of structure</li><li>Order block entry</li></ul>
+        </div>
+        <div class="diagram-wrap">
+          <svg id="smc-diagram" viewBox="0 0 760 430" role="img" aria-label="Bullish Smart Money Concepts setup">
+            <g class="grid-lines" aria-hidden="true"><path d="M0 70H760M0 140H760M0 210H760M0 280H760M0 350H760"/><path d="M120 0V430M240 0V430M360 0V430M480 0V430M600 0V430M720 0V430"/></g>
+            <rect class="zone" x="85" y="84" width="110" height="52" rx="8"/><text class="svg-label zone-label" x="140" y="108">ORDER BLOCK</text>
+            <rect class="liquidity-zone" x="565" y="46" width="150" height="48" rx="8"/><text class="svg-label" x="640" y="74">LIQUIDITY</text>
+            <path class="price-path" d="M20 342 C75 330 90 350 120 310 S170 278 210 286 S260 260 300 220 S355 172 410 190 S450 290 510 248 S568 130 600 75 S650 210 690 280 S730 230 750 202"/>
+            <circle class="entry-dot" cx="510" cy="248" r="8"/><text class="svg-label entry-label" x="500" y="278">RETRACE</text>
+            <path class="sl-line" d="M470 314H590"/><text class="risk-label" x="596" y="319">SL</text>
+            <path class="tp-line" d="M470 48H590"/><text class="reward-label" x="596" y="53">TP</text>
+            <path class="bos-line" d="M400 210H680"/><text class="bos-label" x="686" y="214">BOS</text>
+          </svg>
+          <div class="diagram-controls">
+            <button type="button" id="diagram-play">Play</button><button type="button" id="diagram-pause">Pause</button><button type="button" id="diagram-replay">Replay</button>
+            <button class="direction-toggle" type="button" id="direction-toggle">Bullish</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="trading-dashboard">
+        <article class="session-card reveal" id="session-card"><div class="card-head"><div><p>Market sessions</p><h3><span id="east-africa-time">--:--:--</span></h3></div><span class="live-dot">LIVE</span></div><div class="sessions" id="sessions"></div></article>
+
+        <article class="calculator-card reveal" id="tools">
+          <p class="panel-label">Position calculator</p><h3>Size the trade.</h3>
+          <form id="position-form" novalidate>
+            <label>Account balance <input id="balance" type="number" value="10000" min="1"></label>
+            <label>Risk (%) <input id="risk" type="number" value="1" min="0.1" max="100" step="0.1"></label>
+            <label>Stop loss (pips) <input id="pips" type="number" value="25" min="0.1" step="0.1"></label>
+            <label>Pair <select id="pair"><option value="10">EURUSD / GBPUSD</option><option value="10">USDJPY</option><option value="1">XAUUSD</option></select></label>
+          </form>
+          <div class="calculator-output"><span>Lot size</span><strong id="lot-size">0.40</strong><small id="risk-amount">Risk: $100.00</small></div>
+        </article>
+      </div>
+
+      <article class="journal-card reveal">
+        <div class="card-head"><div><p>Trade journal</p><h3>Execution review</h3></div><div class="journal-filter" role="group" aria-label="Filter trades"><button class="active" type="button" data-filter="all">All</button><button type="button" data-filter="win">Wins</button><button type="button" data-filter="loss">Losses</button></div></div>
+        <div class="trade-grid" id="trade-grid"></div>
+      </article>
+
+      <article class="chart-card reveal">
+        <div class="card-head"><div><p>Market view</p><h3>XAUUSD · Gold</h3></div><span class="chart-symbol" id="chart-live-status">Connecting</span></div>
+        <div class="chart-toolbar" aria-label="Chart controls">
+          <div class="chart-timeframes" role="group" aria-label="Timeframe">
+            <button type="button" class="chart-timeframe active" data-timeframe="1H">1H</button>
+            <button type="button" class="chart-timeframe" data-timeframe="4H">4H</button>
+            <button type="button" class="chart-timeframe" data-timeframe="1D">1D</button>
+            <button type="button" class="chart-timeframe" data-timeframe="1W">1W</button>
+          </div>
+          <div class="chart-date-controls">
+            <button type="button" id="chart-prev" aria-label="Previous chart period">‹</button>
+            <input type="date" id="chart-date" aria-label="Chart date">
+            <button type="button" id="chart-next" aria-label="Next chart period">›</button>
+          </div>
+        </div>
+        <canvas id="chart-canvas" aria-label="Interactive XAUUSD candlestick chart"></canvas>
+      </article>
+    </section>
+
+    <section class="projects section" id="projects" aria-labelledby="projects-title">
+      <div class="section-heading reveal"><p class="eyebrow"><span></span> Projects</p><h2 id="projects-title">Built with intent.</h2></div>
+      <div class="project-grid">
+        <article class="project-card reveal"><div class="project-visual project-fire"><span>FF</span></div><div class="project-info"><p>Emergency services</p><h3>Response Dashboard</h3><div class="tags"><span>JavaScript</span><span>Data</span><span>UI</span></div></div></article>
+        <article class="project-card reveal"><div class="project-visual project-market"><span>FX</span></div><div class="project-info"><p>Trading technology</p><h3>Execution Journal</h3><div class="tags"><span>JavaScript</span><span>Charts</span><span>Local data</span></div></div></article>
+        <article class="project-card reveal"><div class="project-visual project-code"><span>&lt;/&gt;</span></div><div class="project-info"><p>Web experience</p><h3>Responsive Portfolio</h3><div class="tags"><span>HTML</span><span>CSS</span><span>Canvas</span></div></div></article>
+      </div>
+    </section>
+
+    <section class="risk-section reveal" aria-label="Risk reward visualizer">
+      <div><p class="eyebrow"><span></span> Risk / Reward</p><h2>Make the ratio<br>visible.</h2></div>
+      <div class="rr-controls">
+        <label>Entry <input id="rr-entry" type="range" min="1" max="100" value="50"></label>
+        <label>Stop loss <input id="rr-stop" type="range" min="1" max="49" value="20"></label>
+        <label>Take profit <input id="rr-profit" type="range" min="51" max="100" value="80"></label>
+        <div class="rr-bar"><span id="rr-risk"></span><b id="rr-entry-marker"></b><span id="rr-reward"></span></div>
+        <strong id="rr-output">1 : 1.50</strong>
+      </div>
+    </section>
+
+    <section class="contact section" id="contact" aria-labelledby="contact-title">
+      <div class="contact-copy reveal"><p class="eyebrow"><span></span> Contact</p><h2 id="contact-title">Let’s build<br>what matters.</h2><p>Available for web projects, trading tools, and collaborations.</p></div>
+      <form class="contact-form reveal" id="contact-form" action="https://formspree.io/f/mvkrgjzg" method="POST" novalidate>
+        <label>Name <input name="name" type="text" autocomplete="name" required></label>
+        <label>Email <input name="email" type="email" autocomplete="email" required></label>
+        <label>Message <textarea name="message" rows="5" required></textarea></label>
+        <button class="btn btn-primary" type="submit">Send message <span>↗</span></button>
+        <p class="form-status" id="form-status" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#home"><span class="brand-mark">ML</span><span>MWESH LOY</span></a>
+    <p>© <span id="year"></span> MWESH LOY</p>
+    <p class="disclaimer">Educational market content only. Not financial advice.</p>
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>

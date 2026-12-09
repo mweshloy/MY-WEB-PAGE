@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Trading journal by MWESH LOY.">
+  <title>Trading Journal | MWESH LOY</title>
+  <link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body class="page-tools">
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="brand-mark">ML</span><span>MWESH LOY</span></a>
+  <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+  <nav class="nav" aria-label="Main navigation">
+    <a href="index.html">Home</a><a href="about.html">About</a><a href="trading.html">Trading</a><a href="projects.html">Projects</a><a href="tools.html" class="active">Tools</a><a href="contact.html">Contact</a>
+  </nav>
+  <button class="theme-toggle" type="button" aria-label="Switch theme">◐</button>
+</header>
+
+<main class="inner-main">
+  <section class="page-hero section">
+    <p class="eyebrow"><span></span> Trading journal</p>
+    <h1>Review every trade.</h1>
+  </section>
+
+  <section class="section journal-workspace">
+    <div class="journal-summary" aria-label="Journal summary">
+      <article><p>Total trades</p><strong id="stat-total">0</strong></article>
+      <article><p>Win rate</p><strong id="stat-winrate">0%</strong></article>
+      <article><p>Net P&amp;L</p><strong id="stat-pnl">$0.00</strong></article>
+      <article><p>Average R:R</p><strong id="stat-rr">1:0.00</strong></article>
+    </div>
+
+    <div class="journal-layout">
+      <aside class="journal-entry-card">
+        <div class="journal-card-head">
+          <div><p>New entry</p><h2 id="journal-form-title">Log a trade</h2></div>
+          <button class="journal-clear" id="journal-clear" type="button">Clear</button>
+        </div>
+
+        <form id="journal-form">
+          <input id="trade-id" type="hidden">
+          <div class="journal-form-grid">
+            <label>Date <input id="trade-date" type="date" required></label>
+            <label>Market <input id="trade-market" type="text" placeholder="XAUUSD" required></label>
+            <label>Direction <select id="trade-direction" required><option value="Long">Long</option><option value="Short">Short</option></select></label>
+            <label>Daily bias <select id="trade-bias" required><option value="">Select bias</option><option value="Bullish">Bullish</option><option value="Bearish">Bearish</option><option value="Ranging">Ranging</option></select></label>
+            <label id="liquidity-field" hidden>Liquidity <select id="trade-liquidity"><option value="">Select</option><option value="Yes">Yes</option><option value="No">No</option></select></label>
+            <label>Entry <input id="trade-entry" type="number" step="any" placeholder="2344.50"></label>
+            <label>Stop loss <input id="trade-sl" type="number" step="any" placeholder="2336.00"></label>
+            <label>Take profit <input id="trade-tp" type="number" step="any" placeholder="2360.50"></label>
+            <label>Profit / Loss <input id="trade-pnl" type="number" step="any" placeholder="250.00"></label>
+            <label>Result <select id="trade-result" required><option value="win">Win</option><option value="loss">Loss</option><option value="breakeven">Break-even</option></select></label>
+          </div>
+
+          <fieldset class="journal-tags">
+            <legend>Discipline tags</legend>
+            <label><input type="checkbox" name="trade-tags" value="Planned"> Planned</label>
+            <label><input type="checkbox" name="trade-tags" value="FOMO"> FOMO</label>
+            <label><input type="checkbox" name="trade-tags" value="Followed plan"> Followed plan</label>
+            <label><input type="checkbox" name="trade-tags" value="Overtraded"> Overtraded</label>
+          </fieldset>
+
+          <label class="journal-notes">Trade notes <textarea id="trade-notes" rows="4" placeholder="What did you see? What did you execute well?"></textarea></label>
+
+          <label class="journal-upload">Chart screenshot <input id="trade-screenshot" type="file" accept="image/*"></label>
+          <div class="journal-preview" id="journal-preview" hidden><img id="journal-preview-image" alt="Trade chart preview"><button id="journal-preview-remove" type="button">Remove</button></div>
+
+          <button class="journal-save" type="submit">Save trade</button>
+        </form>
+      </aside>
+
+      <div class="journal-history">
+        <article class="monthly-card">
+          <div class="journal-card-head">
+            <div><p>Performance</p><h2>Monthly P&amp;L</h2></div>
+          </div>
+          <div id="monthly-performance" class="monthly-performance"></div>
+        </article>
+
+        <article class="journal-list-card">
+          <div class="journal-toolbar">
+            <div class="journal-search-wrap"><label for="journal-search">Search trades</label><input id="journal-search" type="search" placeholder="Market or daily bias"></div>
+            <div class="journal-filter" aria-label="Filter trades">
+              <button class="active" type="button" data-filter="all">All</button>
+              <button type="button" data-filter="win">Wins</button>
+              <button type="button" data-filter="loss">Losses</button>
+              <button type="button" data-filter="breakeven">B/E</button>
+            </div>
+            <button class="journal-export" id="journal-export" type="button">Export CSV</button>
+          </div>
+          <div class="trade-list" id="trade-list"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><a class="brand" href="index.html"><span class="brand-mark">ML</span><span>MWESH LOY</span></a><p>© <span id="year"></span> MWESH LOY</p><p class="disclaimer">Educational market content only.</p></footer>
+<script src="site.js?v=8"></script>
+</body>
+</html>

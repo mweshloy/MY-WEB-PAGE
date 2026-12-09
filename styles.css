@@ -139,10 +139,34 @@ img, svg, canvas, video { max-width: 100%; }
   .inner-main { padding-top: 104px; }
   .page-hero { min-height: 250px; }
   .tools-grid { grid-template-columns: 1fr; }
-  .site-header { width: auto; }
-  .nav { max-height: calc(100vh - 104px); overflow-y: auto; }
-  .nav a { min-height: 48px; display: flex; align-items: center; }
-  .menu-toggle { justify-self: end; }
+  .site-header { width: auto; grid-template-columns: 1fr auto auto; }
+  .nav {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    display: none;
+    max-height: calc(100vh - 104px);
+    overflow-y: auto;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--background);
+  }
+  .nav.open { display: grid; gap: 4px; }
+  .nav a { min-height: 48px; display: flex; align-items: center; padding-inline: 10px; }
+  .nav a::after { display: none; }
+  .menu-toggle {
+    display: grid;
+    place-content: center;
+    gap: 5px;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+  }
+  .menu-toggle span { width: 16px; height: 1px; background: var(--text); }
   .page-about .about-grid {
     gap: 12px;
   }

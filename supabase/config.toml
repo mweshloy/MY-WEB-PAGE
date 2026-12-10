@@ -1,0 +1,7 @@
+project_id = "fxalcilzjnisutjyapry"
+
+[functions.request-evidence-access]
+verify_jwt = false
+
+[functions.manage-evidence-requests]
+verify_jwt = true

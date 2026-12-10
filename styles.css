@@ -85,8 +85,62 @@ body.light .site-header { background: rgba(243, 240, 232, 0.94); }
 .project-info { padding: 22px; }
 .project-info p { color: var(--ember); font-size: 11px; text-transform: uppercase; }
 .project-info h3 { margin: 8px 0 16px; }
+.project-info h2 { margin: 8px 0 16px; font-size: 22px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tags span { padding: 7px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 10px; }
+.evidence-admin-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 0 7%; }
+.evidence-admin-bar .btn { min-height: 42px; }
+#evidence-status { margin: 0; color: var(--muted); font-size: 12px; }
+.evidence-access-request, .evidence-request-panel { margin: 24px 7% 0; padding: 22px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.evidence-access-request { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr); gap: 28px; align-items: start; }
+.evidence-access-request h2, .evidence-request-panel h2 { margin: 0 0 8px; font-size: 22px; }
+.evidence-access-request > div > p:last-child { max-width: 420px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.evidence-access-request .eyebrow, .evidence-request-panel .eyebrow { margin: 0 0 10px; }
+#evidence-access-request-form { display: grid; gap: 10px; }
+#evidence-access-request-form label { display: grid; gap: 5px; color: var(--muted); font-size: 11px; }
+#evidence-access-request-form input, #evidence-access-request-form textarea { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 5px; background: var(--background); color: var(--text); padding: 9px; }
+#evidence-access-request-form input { min-height: 40px; }
+#evidence-access-request-form textarea { resize: vertical; }
+#evidence-access-request-form button { justify-self: start; min-height: 40px; }
+#evidence-request-status, #evidence-requests-status { min-height: 18px; margin: 0; color: var(--muted); font-size: 11px; }
+.evidence-request-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.evidence-request-panel[hidden] { display: none; }
+.evidence-request-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.evidence-requests-list { display: grid; gap: 8px; }
+.evidence-request-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--background); }
+.evidence-request-item h3 { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.evidence-request-item p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.evidence-request-item time { color: var(--muted); font-size: 10px; }
+.evidence-request-actions { display: flex; align-items: center; gap: 6px; }
+.evidence-request-actions button { min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; background: transparent; color: var(--text); cursor: pointer; font-size: 11px; }
+.evidence-request-actions [data-request-action="approve"] { border-color: var(--teal); color: var(--teal); }
+.evidence-request-actions [data-request-action="deny"] { color: var(--ember); }
+.project-evidence-list { display: grid; gap: 10px; margin-top: 20px; }
+.evidence-empty { margin: 0; color: var(--muted); font-size: 12px; }
+.project-evidence-item { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.project-evidence-item h3 { margin: 0; font-size: 15px; }
+.project-evidence-item p { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; text-transform: none; overflow-wrap: anywhere; }
+.project-evidence-item img { display: block; width: 100%; max-height: 240px; margin-top: 10px; object-fit: contain; border-radius: 4px; background: var(--background); }
+.project-evidence-link { display: inline-block; margin-top: 8px; color: var(--teal); font-size: 12px; overflow-wrap: anywhere; }
+.project-evidence-reaction { min-height: 34px; margin-top: 10px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; }
+.project-evidence-reaction[aria-pressed="true"] { border-color: var(--teal); color: var(--teal); }
+.project-evidence-remove { min-height: 32px; margin-top: 10px; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; background: transparent; color: var(--ember); cursor: pointer; }
+.project-evidence-form { display: grid; gap: 10px; margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.project-evidence-form[hidden] { display: none; }
+.project-evidence-form h3 { margin: 0; font-size: 17px; }
+.project-evidence-form label, .evidence-login-dialog label { display: grid; gap: 6px; color: var(--muted); font-size: 11px; }
+.project-evidence-form input, .project-evidence-form select, .project-evidence-form textarea, .evidence-login-dialog input { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 5px; background: var(--background); color: var(--text); padding: 9px; }
+.project-evidence-form input, .project-evidence-form select, .evidence-login-dialog input { min-height: 40px; }
+.project-evidence-form input[type="file"] { padding: 6px; font-size: 10px; }
+.project-evidence-form textarea { resize: vertical; }
+.evidence-form-status { min-height: 18px; margin: 0; color: var(--muted); font-size: 11px; }
+.evidence-login-dialog { width: min(440px, calc(100% - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+.evidence-login-dialog::backdrop { background: rgba(0, 0, 0, .68); }
+.evidence-login-dialog form { display: grid; gap: 14px; padding: 24px; }
+.evidence-login-dialog h2 { margin: 0; font-size: 24px; }
+.evidence-login-dialog p { margin: 0; color: var(--muted); font-size: 12px; }
+.evidence-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#evidence-login-status { min-height: 18px; color: var(--ember); }
 
 .risk-section { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; align-items: center; margin: 0 7% 120px; padding: 60px; border: 1px solid var(--line); border-radius: 12px; background: #c85d32; }
 .risk-section h2 { margin: 0; font-size: clamp(44px,5vw,72px); line-height: .95; letter-spacing: -.055em; }
@@ -188,6 +242,14 @@ img, svg, canvas, video { max-width: 100%; }
   .section, .inner-main .section { padding-left: 16px; padding-right: 16px; }
   .inner-main { padding-top: 82px; }
   .page-hero { min-height: 220px; }
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    min-height: 0;
+    padding: 138px 16px 48px;
+  }
+  .hero-copy { min-width: 0; }
+  .hero-status { width: 100%; }
   .page-hero h1, .contact-copy h1 { overflow-wrap: anywhere; }
   .trading-dashboard, .tools-grid, .contact { width: 100%; }
   .calculator-card form { width: 100%; }
@@ -477,6 +539,13 @@ img, svg, canvas, video { max-width: 100%; }
 }
 
 @media (max-width:650px) {
+  .evidence-admin-bar { align-items: flex-start; padding-inline: 16px; }
+  .evidence-access-request, .evidence-request-panel { margin-inline: 16px; padding: 16px; }
+  .evidence-access-request { grid-template-columns: 1fr; gap: 18px; }
+  .evidence-request-item { grid-template-columns: 1fr; }
+  .evidence-request-actions { justify-content: flex-start; }
+  .project-grid { grid-template-columns: minmax(0, 1fr); }
+  .project-visual { height: 210px; }
   .page-tools .page-hero { min-height: 140px; }
   .page-tools .page-hero h1 { font-size: clamp(38px, 12vw, 56px); }
   .page-tools .journal-workspace { padding-top: 8px; }

@@ -23,7 +23,7 @@ const revealObserver = new IntersectionObserver((entries) => entries.forEach((en
 }), { threshold: 0.12 });
 document.querySelectorAll('.reveal, .flip-card, .project-card, .calculator-card, .risk-card').forEach((element) => revealObserver.observe(element));
 
-const roles = ['Firefighter.', 'Forex trader.', 'Web developer.'];
+const roles = ['Firefighting.', 'Forex trading.', 'Web developing.'];
 const typingText = document.querySelector('#typing-text');
 if (typingText) {
   let roleIndex = 0, characterIndex = 0, deleting = false;
@@ -361,4 +361,672 @@ if(journalForm){
   document.querySelector('#journal-export').addEventListener('click',()=>{const headers=['Date','Market','Direction','Daily Bias','Liquidity','Entry','Stop Loss','Take Profit','Profit Loss','Result','R:R','Tags','Notes'];const rows=journalEntries.map((trade)=>[trade.date,trade.market,trade.direction,trade.bias,trade.liquidity,trade.entry,trade.sl,trade.tp,trade.pnl,trade.result,calculateRR(trade).toFixed(2),(trade.tags||[]).join('; '),trade.notes]);const csv=[headers,...rows].map((row)=>row.map((value)=>`"${String(value??'').replaceAll('"','""')}"`).join(',')).join('\n');const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));link.download=`mwesh-trading-journal-${new Date().toISOString().slice(0,10)}.csv`;link.click();URL.revokeObjectURL(link.href);});
   updateLiquidityField();
   renderJournal();
+}
+
+const projectEvidenceConfig = window.PROJECT_EVIDENCE_CONFIG;
+const evidenceCards = Array.from(document.querySelectorAll('.project-card[data-project-slug]'));
+
+if (evidenceCards.length) {
+  const evidenceStatus = document.querySelector('#evidence-status');
+  const signInButton = document.querySelector('#evidence-sign-in');
+  const signOutButton = document.querySelector('#evidence-sign-out');
+  const loginDialog = document.querySelector('#evidence-login-dialog');
+  const loginForm = document.querySelector('#evidence-login-form');
+  const loginStatus = document.querySelector('#evidence-login-status');
+  const inviteDialog = document.querySelector('#evidence-invite-dialog');
+  const inviteForm = document.querySelector('#evidence-invite-form');
+  const inviteStatus = document.querySelector('#evidence-invite-status');
+  const accessRequestForm = document.querySelector('#evidence-access-request-form');
+  const accessRequestStatus = document.querySelector('#evidence-request-status');
+  const accessRequestsPanel = document.querySelector('#evidence-request-panel');
+  const accessRequestsStatus = document.querySelector('#evidence-requests-status');
+  const accessRequestsList = document.querySelector('#evidence-requests-list');
+  const sessionKey = 'mwesh-project-evidence-access-token';
+  const baseUrl = projectEvidenceConfig?.supabaseUrl?.replace(/\/+$/, '');
+  const publishableKey = projectEvidenceConfig?.publishableKey;
+  const callbackParams = new URLSearchParams(`${location.search.slice(1)}&${location.hash.slice(1)}`);
+  const callbackType = callbackParams.get('type') || '';
+  const isPasswordSetupCallback = ['invite', 'recovery'].includes(callbackType);
+  const isMagicLinkCallback = callbackType === 'magiclink';
+  const isAuthCallback = isPasswordSetupCallback || isMagicLinkCallback;
+  const passwordSetupToken = isAuthCallback ? callbackParams.get('access_token') || '' : '';
+  const passwordSetupError = isAuthCallback || callbackParams.has('error')
+    ? callbackParams.get('error_description') || callbackParams.get('error') || ''
+    : '';
+  let accessToken = passwordSetupToken || sessionStorage.getItem(sessionKey) || '';
+  let isEvidenceAdmin = false;
+  let isEvidenceViewer = false;
+  let currentUserId = '';
+
+  if (isAuthCallback || callbackParams.has('access_token') || callbackParams.has('error')) {
+    history.replaceState(null, '', location.pathname);
+  }
+
+  function setEvidenceStatus(message, isError = false) {
+    evidenceStatus.textContent = message;
+    evidenceStatus.style.color = isError ? 'var(--ember)' : 'var(--muted)';
+  }
+
+  async function evidenceRequest(path, { method = 'GET', token = '', body, headers = {} } = {}) {
+    const requestHeaders = new Headers(headers);
+    requestHeaders.set('apikey', publishableKey);
+    if (token) requestHeaders.set('Authorization', `Bearer ${token}`);
+    if (body !== undefined && !(body instanceof Blob)) requestHeaders.set('Content-Type', 'application/json');
+    const response = await fetch(`${baseUrl}${path}`, {
+      method,
+      headers: requestHeaders,
+      body: body === undefined ? undefined : body instanceof Blob ? body : JSON.stringify(body)
+    });
+
+    if (!response.ok) {
+      const responseText = await response.text();
+      let message = `Request failed (${response.status}).`;
+      try {
+        const details = JSON.parse(responseText);
+        message = details.message || details.msg || details.error_description || details.error || message;
+      } catch {
+        if (responseText) message = responseText;
+      }
+      throw new Error(message);
+    }
+
+    const responseText = await response.text();
+    return responseText ? JSON.parse(responseText) : null;
+  }
+
+  async function getEvidenceAccess(token) {
+    const [user, isAdmin, isViewer] = await Promise.all([
+      evidenceRequest('/auth/v1/user', { token }),
+      evidenceRequest('/rest/v1/rpc/is_project_evidence_admin', {
+        method: 'POST',
+        token,
+        body: {}
+      }),
+      evidenceRequest('/rest/v1/rpc/is_project_evidence_viewer', {
+        method: 'POST',
+        token,
+        body: {}
+      })
+    ]);
+    if (isViewer !== true) throw new Error('This account is not approved to view evidence. Ask the owner for an invitation.');
+    return { userId: user.id, admin: isAdmin === true, viewer: true };
+  }
+
+  function setEvidenceAccess({ admin = false, viewer = false } = {}) {
+    isEvidenceAdmin = admin;
+    isEvidenceViewer = admin || viewer;
+    signInButton.hidden = isEvidenceViewer;
+    signOutButton.hidden = !isEvidenceViewer;
+    accessRequestsPanel.hidden = !isEvidenceAdmin;
+    evidenceCards.forEach((card) => {
+      card.querySelector('[data-evidence-form]').hidden = !isEvidenceAdmin;
+    });
+  }
+
+  function storageObjectPath(path) {
+    return path.split('/').map((part) => encodeURIComponent(part)).join('/');
+  }
+
+  async function makeEvidenceElement(entry, reaction) {
+    const article = document.createElement('article');
+    article.className = 'project-evidence-item';
+    const title = document.createElement('h3');
+    title.textContent = entry.title;
+    article.append(title);
+
+    if (entry.evidence_type === 'image' && entry.storage_path) {
+      const image = document.createElement('img');
+      image.alt = entry.title;
+      image.loading = 'lazy';
+      try {
+        const signedObject = await evidenceRequest(
+          `/storage/v1/object/sign/project-evidence/${storageObjectPath(entry.storage_path)}`,
+          { method: 'POST', token: accessToken, body: { expiresIn: 3600 } }
+        );
+        if (!signedObject?.signedURL) throw new Error('Supabase did not return an image URL.');
+        const signedPath = signedObject.signedURL.startsWith('/')
+          ? signedObject.signedURL
+          : `/${signedObject.signedURL}`;
+        image.src = signedObject.signedURL.startsWith('http')
+          ? signedObject.signedURL
+          : signedPath.startsWith('/storage/v1/')
+            ? `${baseUrl}${signedPath}`
+            : `${baseUrl}/storage/v1${signedPath}`;
+        article.append(image);
+      } catch (error) {
+        const message = document.createElement('p');
+        message.textContent = `Image preview could not be loaded: ${error.message}`;
+        article.append(message);
+      }
+    } else if (entry.evidence_type === 'link' && entry.url) {
+      const link = document.createElement('a');
+      link.className = 'project-evidence-link';
+      link.href = entry.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = entry.url;
+      article.append(link);
+    }
+
+    if (entry.description) {
+      const description = document.createElement('p');
+      description.textContent = entry.description;
+      article.append(description);
+    }
+
+    if (isEvidenceViewer) {
+      const likeButton = document.createElement('button');
+      const likeCount = Number(reaction?.reaction_count || 0);
+      const isLiked = reaction?.reacted_by_viewer === true;
+      likeButton.className = 'project-evidence-reaction';
+      likeButton.type = 'button';
+      likeButton.setAttribute('aria-pressed', String(isLiked));
+      likeButton.textContent = `${isLiked ? 'Liked' : 'Like'} (${likeCount})`;
+      likeButton.addEventListener('click', async () => {
+        likeButton.disabled = true;
+        try {
+          if (isLiked) {
+            const query = new URLSearchParams({
+              evidence_id: `eq.${entry.id}`,
+              user_id: `eq.${currentUserId}`
+            });
+            await evidenceRequest(`/rest/v1/project_evidence_reactions?${query.toString()}`, {
+              method: 'DELETE',
+              token: accessToken,
+              headers: { Prefer: 'return=minimal' }
+            });
+          } else {
+            await evidenceRequest('/rest/v1/project_evidence_reactions', {
+              method: 'POST',
+              token: accessToken,
+              body: { evidence_id: entry.id },
+              headers: { Prefer: 'return=minimal' }
+            });
+          }
+          await loadProjectEvidence();
+        } catch (error) {
+          setEvidenceStatus(`Could not update reaction: ${error.message}`, true);
+          likeButton.disabled = false;
+        }
+      });
+      article.append(likeButton);
+    }
+
+    if (isEvidenceAdmin) {
+      const removeButton = document.createElement('button');
+      removeButton.className = 'project-evidence-remove';
+      removeButton.type = 'button';
+      removeButton.textContent = 'Remove evidence';
+      removeButton.addEventListener('click', async () => {
+        if (!confirm(`Remove "${entry.title}" from this project?`)) return;
+        removeButton.disabled = true;
+        let recordRemoved = false;
+        try {
+          await evidenceRequest(`/rest/v1/project_evidence?id=eq.${encodeURIComponent(entry.id)}`, {
+            method: 'DELETE',
+            token: accessToken,
+            headers: { Prefer: 'return=minimal' }
+          });
+          recordRemoved = true;
+          if (entry.storage_path) {
+            await evidenceRequest('/storage/v1/object/project-evidence', {
+              method: 'DELETE',
+              token: accessToken,
+              body: { prefixes: [entry.storage_path] }
+            });
+          }
+          await loadProjectEvidence();
+          setEvidenceStatus('Evidence removed.');
+        } catch (error) {
+          setEvidenceStatus(recordRemoved
+            ? `Evidence was removed from the page, but its image could not be cleaned up: ${error.message}`
+            : `Could not remove evidence: ${error.message}`, true);
+          removeButton.disabled = false;
+          if (recordRemoved) await loadProjectEvidence();
+        }
+      });
+      article.append(removeButton);
+    }
+
+    return article;
+  }
+
+  async function loadProjectEvidence({ preserveStatus = false } = {}) {
+    if (!isEvidenceViewer || !accessToken) {
+      evidenceCards.forEach((card) => {
+        const list = card.querySelector('[data-evidence-list]');
+        list.replaceChildren();
+        const message = document.createElement('p');
+        message.className = 'evidence-empty';
+        message.textContent = 'Sign in with an invited account to view evidence.';
+        list.append(message);
+      });
+      if (!preserveStatus) setEvidenceStatus('Sign in with an invited account to view evidence.');
+      return;
+    }
+
+    const select = 'id,project_slug,evidence_type,title,description,url,storage_path,created_at';
+    const query = new URLSearchParams({ select, order: 'created_at.desc' });
+    try {
+      const [entries, reactions] = await Promise.all([
+        evidenceRequest(`/rest/v1/project_evidence?${query.toString()}`, { token: accessToken }),
+        evidenceRequest('/rest/v1/rpc/project_evidence_reaction_summary', {
+          method: 'POST',
+          token: accessToken,
+          body: {}
+        })
+      ]);
+      const reactionByEvidence = new Map(reactions.map((reaction) => [reaction.evidence_id, reaction]));
+      await Promise.all(evidenceCards.map(async (card) => {
+        const list = card.querySelector('[data-evidence-list]');
+        const projectEntries = entries.filter((entry) => entry.project_slug === card.dataset.projectSlug);
+        if (!projectEntries.length) {
+          const empty = document.createElement('p');
+          empty.className = 'evidence-empty';
+          empty.textContent = 'No evidence added yet.';
+          list.replaceChildren(empty);
+        } else {
+          const articles = await Promise.all(projectEntries.map((entry) => (
+            makeEvidenceElement(entry, reactionByEvidence.get(entry.id))
+          )));
+          list.replaceChildren(...articles);
+        }
+      }));
+      if (!preserveStatus) {
+        setEvidenceStatus(isEvidenceAdmin
+          ? 'Owner signed in. Approved viewers can view and react to evidence.'
+          : 'Signed in as a viewer. You can view and react to evidence.');
+      }
+    } catch (error) {
+      if (!preserveStatus) setEvidenceStatus(`Project evidence could not be loaded: ${error.message}`, true);
+      evidenceCards.forEach((card) => {
+        const list = card.querySelector('[data-evidence-list]');
+        list.replaceChildren();
+        const message = document.createElement('p');
+        message.className = 'evidence-empty';
+        message.textContent = 'Evidence is temporarily unavailable.';
+        list.append(message);
+      });
+    }
+  }
+
+  function formatRequestDate(value) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
+  }
+
+  function renderAccessRequests(requests) {
+    accessRequestsList.replaceChildren();
+    if (!requests.length) {
+      const empty = document.createElement('p');
+      empty.className = 'evidence-empty';
+      empty.textContent = 'There are no pending access requests.';
+      accessRequestsList.append(empty);
+      return;
+    }
+
+    requests.forEach((request) => {
+      const article = document.createElement('article');
+      article.className = 'evidence-request-item';
+      const details = document.createElement('div');
+      const heading = document.createElement('h3');
+      heading.textContent = request.display_name || request.email;
+      const email = document.createElement('p');
+      email.textContent = request.email;
+      details.append(heading, email);
+      if (request.message) {
+        const message = document.createElement('p');
+        message.textContent = request.message;
+        details.append(message);
+      }
+      const submitted = document.createElement('time');
+      submitted.dateTime = request.submitted_at;
+      submitted.textContent = formatRequestDate(request.submitted_at);
+      details.append(submitted);
+
+      const actions = document.createElement('div');
+      actions.className = 'evidence-request-actions';
+      ['approve', 'deny'].forEach((action) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.requestAction = action;
+        button.dataset.requestId = request.id;
+        button.textContent = action === 'approve' ? 'Approve & invite' : 'Deny';
+        actions.append(button);
+      });
+      article.append(details, actions);
+      accessRequestsList.append(article);
+    });
+  }
+
+  async function loadAccessRequests() {
+    if (!isEvidenceAdmin || !accessToken) {
+      accessRequestsList.replaceChildren();
+      accessRequestsStatus.textContent = '';
+      return;
+    }
+
+    accessRequestsStatus.style.color = 'var(--muted)';
+    accessRequestsStatus.textContent = 'Loading requests…';
+    try {
+      const result = await evidenceRequest('/functions/v1/manage-evidence-requests', {
+        method: 'POST',
+        token: accessToken,
+        body: { action: 'list' }
+      });
+      if (!Array.isArray(result?.requests)) throw new Error('The server returned an invalid request list.');
+      renderAccessRequests(result.requests);
+      accessRequestsStatus.textContent = '';
+    } catch (error) {
+      accessRequestsStatus.textContent = `Requests could not be loaded: ${error.message}`;
+      accessRequestsStatus.style.color = 'var(--ember)';
+    }
+  }
+
+  async function submitAccessRequest(form) {
+    const submitButton = form.querySelector('button[type="submit"]');
+    const status = accessRequestStatus;
+    if (form.elements.website.value.trim()) {
+      status.textContent = 'If your request is approved, the owner will contact you by email.';
+      return;
+    }
+
+    submitButton.disabled = true;
+    status.style.color = 'var(--muted)';
+    status.textContent = 'Sending your request…';
+    try {
+      const result = await evidenceRequest('/functions/v1/request-evidence-access', {
+        method: 'POST',
+        body: {
+          name: form.elements['request-name'].value.trim(),
+          email: form.elements['request-email'].value.trim(),
+          message: form.elements['request-message'].value.trim(),
+          website: form.elements.website.value.trim()
+        }
+      });
+      form.reset();
+      status.textContent = result.message || 'Your request was sent. The owner will email you if it is approved.';
+    } catch (error) {
+      status.style.color = 'var(--ember)';
+      status.textContent = `Request could not be sent: ${error.message}`;
+    } finally {
+      submitButton.disabled = false;
+    }
+  }
+
+  async function handleAccessRequestAction(button) {
+    const action = button.dataset.requestAction;
+    const requestId = button.dataset.requestId;
+    const buttons = Array.from(button.closest('.evidence-request-item').querySelectorAll('button'));
+    buttons.forEach((item) => { item.disabled = true; });
+    accessRequestsStatus.style.color = 'var(--muted)';
+    accessRequestsStatus.textContent = action === 'approve' ? 'Approving and sending the invitation…' : 'Denying request…';
+    try {
+      const result = await evidenceRequest('/functions/v1/manage-evidence-requests', {
+        method: 'POST',
+        token: accessToken,
+        body: { action, requestId }
+      });
+      await loadAccessRequests();
+      accessRequestsStatus.textContent = result.message || 'Request updated.';
+    } catch (error) {
+      accessRequestsStatus.style.color = 'var(--ember)';
+      accessRequestsStatus.textContent = `Request could not be updated: ${error.message}`;
+      buttons.forEach((item) => { item.disabled = false; });
+    }
+  }
+
+  function updateEvidenceForm(form) {
+    const kind = form.elements['evidence-type'].value;
+    const fileField = form.querySelector('.evidence-file-field');
+    const urlField = form.querySelector('.evidence-url-field');
+    form.elements.file.required = kind === 'image';
+    form.elements.url.required = kind === 'link';
+    form.elements.description.required = kind === 'note';
+    fileField.hidden = kind !== 'image';
+    urlField.hidden = kind !== 'link';
+  }
+
+  async function saveProjectEvidence(form) {
+    const status = form.querySelector('.evidence-form-status');
+    const submitButton = form.querySelector('button[type="submit"]');
+    const kind = form.elements['evidence-type'].value;
+    const projectSlug = form.closest('[data-project-slug]').dataset.projectSlug;
+    const title = form.elements.title.value.trim();
+    const description = form.elements.description.value.trim();
+    const entry = {
+      project_slug: projectSlug,
+      evidence_type: kind,
+      title,
+      description
+    };
+    let uploadedPath = '';
+
+    if (!title) {
+      status.textContent = 'Add a title for this evidence.';
+      return;
+    }
+    if (kind === 'link') {
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(form.elements.url.value.trim());
+      } catch {
+        status.textContent = 'Enter a valid http or https link.';
+        return;
+      }
+      if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+        status.textContent = 'Links must use http or https.';
+        return;
+      }
+      entry.url = parsedUrl.href;
+    } else if (kind === 'note') {
+      if (!description) {
+        status.textContent = 'Add a note before saving.';
+        return;
+      }
+    } else {
+      const file = form.elements.file.files[0];
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+      if (!file || !allowedTypes.includes(file.type)) {
+        status.textContent = 'Choose a JPEG, PNG, WebP, or GIF image.';
+        return;
+      }
+      if (file.size > 10485760) {
+        status.textContent = 'Images must be 10 MB or smaller.';
+        return;
+      }
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-').slice(-120) || 'evidence-image';
+      uploadedPath = `${projectSlug}/${crypto.randomUUID()}-${safeName}`;
+      entry.storage_path = uploadedPath;
+    }
+
+    submitButton.disabled = true;
+    status.textContent = 'Saving evidence…';
+    try {
+      if (uploadedPath) {
+        const file = form.elements.file.files[0];
+        await evidenceRequest(`/storage/v1/object/project-evidence/${storageObjectPath(uploadedPath)}`, {
+          method: 'POST',
+          token: accessToken,
+          body: file,
+          headers: { 'Content-Type': file.type, 'x-upsert': 'false' }
+        });
+      }
+      await evidenceRequest('/rest/v1/project_evidence', {
+        method: 'POST',
+        token: accessToken,
+        body: entry,
+        headers: { Prefer: 'return=minimal' }
+      });
+      form.reset();
+      updateEvidenceForm(form);
+      status.textContent = 'Evidence added.';
+      await loadProjectEvidence();
+    } catch (error) {
+      if (uploadedPath) {
+        try {
+          await evidenceRequest('/storage/v1/object/project-evidence', {
+            method: 'DELETE',
+            token: accessToken,
+            body: { prefixes: [uploadedPath] }
+          });
+        } catch (cleanupError) {
+          status.textContent = `Could not save evidence: ${error.message}. Uploaded image cleanup also failed: ${cleanupError.message}`;
+          submitButton.disabled = false;
+          return;
+        }
+      }
+      status.textContent = `Could not save evidence: ${error.message}`;
+    } finally {
+      submitButton.disabled = false;
+    }
+  }
+
+  evidenceCards.forEach((card) => {
+    const form = card.querySelector('[data-evidence-form]');
+    const typeSelect = form.elements['evidence-type'];
+    typeSelect.addEventListener('change', () => updateEvidenceForm(form));
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      saveProjectEvidence(form);
+    });
+    updateEvidenceForm(form);
+  });
+
+  accessRequestForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitAccessRequest(accessRequestForm);
+  });
+  document.querySelector('#evidence-requests-refresh').addEventListener('click', loadAccessRequests);
+  accessRequestsList.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-request-action]') : null;
+    if (button) handleAccessRequestAction(button);
+  });
+
+  signInButton.addEventListener('click', () => {
+    loginStatus.textContent = '';
+    loginDialog.showModal();
+  });
+  document.querySelector('#evidence-login-cancel').addEventListener('click', () => loginDialog.close());
+
+  inviteDialog.addEventListener('cancel', (event) => event.preventDefault());
+  inviteForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const submitButton = inviteForm.querySelector('button[type="submit"]');
+    const password = inviteForm.elements.password.value;
+    submitButton.disabled = true;
+    if (password !== inviteForm.elements['password-confirmation'].value) {
+      inviteStatus.textContent = 'The passwords do not match.';
+      submitButton.disabled = false;
+      return;
+    }
+
+    inviteStatus.textContent = 'Setting your password…';
+    try {
+      await evidenceRequest('/auth/v1/user', {
+        method: 'PUT',
+        token: accessToken,
+        body: { password }
+      });
+      const access = await getEvidenceAccess(accessToken);
+      currentUserId = access.userId;
+      setEvidenceAccess(access);
+      sessionStorage.setItem(sessionKey, accessToken);
+      inviteForm.reset();
+      inviteDialog.close();
+      await loadProjectEvidence();
+      await loadAccessRequests();
+    } catch (error) {
+      inviteStatus.textContent = `Password setup failed: ${error.message}`;
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const submitButton = loginForm.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    loginStatus.textContent = 'Signing in…';
+    try {
+      const session = await evidenceRequest('/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        body: { email: loginForm.elements.email.value.trim(), password: loginForm.elements.password.value }
+      });
+      if (!session?.access_token) throw new Error('Supabase did not return a sign-in session.');
+      const access = await getEvidenceAccess(session.access_token);
+      accessToken = session.access_token;
+      currentUserId = access.userId;
+      sessionStorage.setItem(sessionKey, accessToken);
+      loginForm.reset();
+      loginDialog.close();
+      setEvidenceAccess(access);
+      await loadProjectEvidence();
+      await loadAccessRequests();
+    } catch (error) {
+      loginStatus.textContent = `Sign-in failed: ${error.message}`;
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+
+  signOutButton.addEventListener('click', async () => {
+    let status = 'Signed out. Sign in with an invited account to view evidence.';
+    try {
+      await evidenceRequest('/auth/v1/logout', { method: 'POST', token: accessToken });
+    } catch (error) {
+      status = `Signed out on this browser, but Supabase sign-out failed: ${error.message}`;
+    }
+    accessToken = '';
+    currentUserId = '';
+    sessionStorage.removeItem(sessionKey);
+    setEvidenceAccess();
+    await loadProjectEvidence();
+    await loadAccessRequests();
+    setEvidenceStatus(status);
+  });
+
+  async function restoreEvidenceSession() {
+    if (!accessToken) return '';
+    try {
+      const access = await getEvidenceAccess(accessToken);
+      currentUserId = access.userId;
+      setEvidenceAccess(access);
+      sessionStorage.setItem(sessionKey, accessToken);
+      return '';
+    } catch (error) {
+      accessToken = '';
+      currentUserId = '';
+      sessionStorage.removeItem(sessionKey);
+      setEvidenceAccess();
+      return `Sign-in could not be restored: ${error.message}`;
+    }
+  }
+
+  if (!baseUrl || !publishableKey) {
+    setEvidenceStatus('Evidence access is not configured.', true);
+  } else {
+    setEvidenceAccess();
+    (async () => {
+      const restoreMessage = await restoreEvidenceSession();
+      if (passwordSetupError) {
+        setEvidenceStatus(`Password setup link could not be completed: ${passwordSetupError}. Request a new link if this one has expired.`, true);
+      } else if (isAuthCallback && !passwordSetupToken) {
+        setEvidenceStatus('The email link did not include a sign-in token. Request a new link.', true);
+      } else if (restoreMessage) {
+        setEvidenceStatus(restoreMessage, true);
+      } else if (isPasswordSetupCallback) {
+        setEvidenceStatus('Choose a password to finish signing in.');
+        inviteDialog.showModal();
+      } else {
+        if (isMagicLinkCallback) {
+          setEvidenceStatus('Signed in from your email link. You can now view and react to evidence.');
+        }
+        await loadProjectEvidence();
+        await loadAccessRequests();
+        return;
+      }
+      await loadProjectEvidence({ preserveStatus: true });
+    })();
+  }
 }

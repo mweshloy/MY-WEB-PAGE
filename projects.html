@@ -1,8 +1,184 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="Projects by MWESH LOY."><title>Projects | MWESH LOY</title><link rel="stylesheet" href="styles.css"></head>
-<body class="page-projects"><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">ML</span><span>MWESH LOY</span></a><button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button><nav class="nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="trading.html">Trading</a><a href="projects.html" class="active">Projects</a><a href="tools.html">Tools</a><a href="contact.html">Contact</a></nav><button class="theme-toggle" type="button" aria-label="Switch theme">◐</button></header>
-<main class="inner-main"><section class="page-hero section"><p class="eyebrow"><span></span> Projects</p><h1>Built with intent.</h1></section><section class="section project-grid">
-<article class="project-card"><div class="project-visual project-fire"><span>FF</span></div><div class="project-info"><p>Emergency services</p><h3>Response Dashboard</h3><div class="tags"><span>JavaScript</span><span>Data</span><span>UI</span></div></div></article>
-<article class="project-card"><div class="project-visual project-market"><span>FX</span></div><div class="project-info"><p>Trading technology</p><h3>Execution Journal</h3><div class="tags"><span>JavaScript</span><span>Charts</span><span>Local data</span></div></div></article>
-<article class="project-card"><div class="project-visual project-code"><span>&lt;/&gt;</span></div><div class="project-info"><p>Web experience</p><h3>Responsive Portfolio</h3><div class="tags"><span>HTML</span><span>CSS</span><span>Canvas</span></div></div></article>
-</section></main><footer><a class="brand" href="index.html"><span class="brand-mark">ML</span><span>MWESH LOY</span></a><p>© <span id="year"></span> MWESH LOY</p><p class="disclaimer">Educational market content only.</p></footer><script src="site.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Projects by MWESH LOY.">
+  <title>Projects | MWESH LOY</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-projects">
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">ML</span><span>MWESH LOY</span></a>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="index.html">Home</a><a href="about.html">About</a><a href="trading.html">Trading</a><a href="projects.html" class="active">Projects</a><a href="tools.html">Tools</a><a href="contact.html">Contact</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch theme">◐</button>
+  </header>
+
+  <main class="inner-main">
+    <section class="page-hero section">
+      <p class="eyebrow"><span></span> Projects</p>
+      <h1>Built with intent.</h1>
+    </section>
+
+    <section class="evidence-admin-bar" aria-label="Evidence management">
+      <button class="btn btn-outline" id="evidence-sign-in" type="button">Sign in to view evidence</button>
+      <button class="btn btn-outline" id="evidence-sign-out" type="button" hidden>Sign out</button>
+      <p id="evidence-status" role="status" aria-live="polite">Sign in with an invited account to view evidence.</p>
+    </section>
+
+    <section class="evidence-access-request" aria-labelledby="evidence-request-title">
+      <div>
+        <p class="eyebrow"><span></span> Private project evidence</p>
+        <h2 id="evidence-request-title">Request access to view</h2>
+        <p>Send a request to the owner. You will only be able to view evidence after approval.</p>
+      </div>
+      <form id="evidence-access-request-form">
+        <label>Your name
+          <input name="request-name" type="text" maxlength="80" autocomplete="name" required>
+        </label>
+        <label>Email
+          <input name="request-email" type="email" maxlength="254" autocomplete="email" required>
+        </label>
+        <label>Message (optional)
+          <textarea name="request-message" rows="3" maxlength="500"></textarea>
+        </label>
+        <label class="evidence-request-honeypot" aria-hidden="true">Leave this field empty
+          <input name="website" type="text" tabindex="-1" autocomplete="off">
+        </label>
+        <button class="btn btn-primary" type="submit">Send access request</button>
+        <p id="evidence-request-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="evidence-request-panel" id="evidence-request-panel" aria-labelledby="evidence-requests-title" hidden>
+      <div class="evidence-request-panel-head">
+        <div>
+          <p class="eyebrow"><span></span> Owner controls</p>
+          <h2 id="evidence-requests-title">Access requests</h2>
+        </div>
+        <button class="btn btn-outline" id="evidence-requests-refresh" type="button">Refresh requests</button>
+      </div>
+      <p id="evidence-requests-status" role="status" aria-live="polite"></p>
+      <div id="evidence-requests-list" class="evidence-requests-list"></div>
+    </section>
+
+    <section class="section project-grid" aria-label="Portfolio projects">
+      <article class="project-card" data-project-slug="response-dashboard">
+        <div class="project-visual project-fire"><span>FF</span></div>
+        <div class="project-info">
+          <p>Emergency services</p>
+          <h2>Response Dashboard</h2>
+          <div class="tags"><span>JavaScript</span><span>Data</span><span>UI</span></div>
+          <div class="project-evidence-list" data-evidence-list aria-label="Response Dashboard evidence"></div>
+          <form class="project-evidence-form" data-evidence-form hidden>
+            <h3>Add evidence</h3>
+            <label>Evidence type
+              <select name="evidence-type">
+                <option value="image">Image / screenshot</option>
+                <option value="link">Link</option>
+                <option value="note">Note</option>
+              </select>
+            </label>
+            <label>Title <input name="title" type="text" maxlength="120" required></label>
+            <label class="evidence-file-field">Image <input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+            <label class="evidence-url-field" hidden>URL <input name="url" type="url" placeholder="https://…" required></label>
+            <label>Notes <textarea name="description" rows="3"></textarea></label>
+            <button class="journal-save" type="submit">Save evidence</button>
+            <p class="evidence-form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </article>
+
+      <article class="project-card" data-project-slug="execution-journal">
+        <div class="project-visual project-market"><span>FX</span></div>
+        <div class="project-info">
+          <p>Trading technology</p>
+          <h2>Execution Journal</h2>
+          <div class="tags"><span>JavaScript</span><span>Charts</span><span>Local data</span></div>
+          <div class="project-evidence-list" data-evidence-list aria-label="Execution Journal evidence"></div>
+          <form class="project-evidence-form" data-evidence-form hidden>
+            <h3>Add evidence</h3>
+            <label>Evidence type
+              <select name="evidence-type">
+                <option value="image">Image / screenshot</option>
+                <option value="link">Link</option>
+                <option value="note">Note</option>
+              </select>
+            </label>
+            <label>Title <input name="title" type="text" maxlength="120" required></label>
+            <label class="evidence-file-field">Image <input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+            <label class="evidence-url-field" hidden>URL <input name="url" type="url" placeholder="https://…" required></label>
+            <label>Notes <textarea name="description" rows="3"></textarea></label>
+            <button class="journal-save" type="submit">Save evidence</button>
+            <p class="evidence-form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </article>
+
+      <article class="project-card" data-project-slug="responsive-portfolio">
+        <div class="project-visual project-code"><span>&lt;/&gt;</span></div>
+        <div class="project-info">
+          <p>Web experience</p>
+          <h2>Responsive Portfolio</h2>
+          <div class="tags"><span>HTML</span><span>CSS</span><span>Canvas</span></div>
+          <div class="project-evidence-list" data-evidence-list aria-label="Responsive Portfolio evidence"></div>
+          <form class="project-evidence-form" data-evidence-form hidden>
+            <h3>Add evidence</h3>
+            <label>Evidence type
+              <select name="evidence-type">
+                <option value="image">Image / screenshot</option>
+                <option value="link">Link</option>
+                <option value="note">Note</option>
+              </select>
+            </label>
+            <label>Title <input name="title" type="text" maxlength="120" required></label>
+            <label class="evidence-file-field">Image <input name="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+            <label class="evidence-url-field" hidden>URL <input name="url" type="url" placeholder="https://…" required></label>
+            <label>Notes <textarea name="description" rows="3"></textarea></label>
+            <button class="journal-save" type="submit">Save evidence</button>
+            <p class="evidence-form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <dialog class="evidence-login-dialog" id="evidence-login-dialog" aria-labelledby="evidence-login-title">
+    <form id="evidence-login-form">
+      <h2 id="evidence-login-title">Sign in to view evidence</h2>
+      <p>Use an account invited by the project owner. Owner accounts can also manage evidence.</p>
+      <label>Email <input name="email" type="email" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <div class="evidence-dialog-actions">
+        <button class="btn btn-primary" type="submit">Sign in</button>
+        <button class="btn btn-outline" id="evidence-login-cancel" type="button">Cancel</button>
+      </div>
+      <p id="evidence-login-status" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+
+  <dialog class="evidence-login-dialog" id="evidence-invite-dialog" aria-labelledby="evidence-invite-title">
+    <form id="evidence-invite-form">
+      <h2 id="evidence-invite-title">Set your password</h2>
+      <p>Choose a password for your project evidence account.</p>
+      <label>Password <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>Confirm password <input name="password-confirmation" type="password" autocomplete="new-password" minlength="8" required></label>
+      <div class="evidence-dialog-actions">
+        <button class="btn btn-primary" type="submit">Save password</button>
+      </div>
+      <p id="evidence-invite-status" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+
+  <footer>
+    <a class="brand" href="index.html"><span class="brand-mark">ML</span><span>MWESH LOY</span></a>
+    <p>© <span id="year"></span> MWESH LOY</p>
+    <p class="disclaimer">Educational market content only.</p>
+  </footer>
+  <script src="evidence-config.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

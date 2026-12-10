@@ -18,8 +18,8 @@ A package-free, responsive personal portfolio for a firefighter, Forex trader, a
 - Trade search, result filters, editing, deletion, screenshot preview, and CSV export
 - Browser-local trade journal storage using `localStorage`
 - Projects grid and validated contact form
-- Invite-only evidence viewing and likes with owner-only image, link, and note management
-- Email-notified requests for evidence access with owner approval
+- Name-and-email visitor log before viewing project evidence
+- Owner-only image, link, and note management
 - Accessible motion preferences and responsive layouts
 
 ## Preview
@@ -59,10 +59,10 @@ The contact form is a front-end demo until a Formspree or other form endpoint is
 
 ## Project Evidence
 
-The Projects page requires an approved Supabase account to view evidence or react to it. Visitors can request access from the page; the owner receives an email and can approve or deny requests after signing in. Approved viewers receive an email invitation and can view images, notes, and links and like evidence. Only owner accounts can add or remove evidence. Image files are stored in a private bucket and served with short-lived signed URLs. The browser only uses the project's publishable key; never put a Supabase secret or service-role key in website files.
+The Projects page asks visitors for a name and email, records those details in `project_evidence_visits`, then loads the evidence. Email addresses are not verified. This is a soft gate, not authentication: evidence metadata and images are public and can be accessed without submitting the form. Only owner accounts can add or remove evidence. The visitor log is readable only by evidence admins. The browser uses only the project's publishable key; never put a Supabase secret or service-role key in website files.
 
-1. Run the updated `supabase-evidence-setup.sql` in the Supabase SQL Editor. It creates or updates the evidence, viewer, reaction, access-request, and rate-limit tables; keeps requests private; restricts evidence and image reads to approved accounts; and keeps evidence changes owner-only.
-2. Set the Supabase Authentication Site URL to `http://localhost:8000/projects.html` and allow `http://localhost:8000/**` while using the local preview. Use your production Projects URL instead when the site is published.
+1. Run `supabase-evidence-setup.sql` in the Supabase SQL Editor. It enables public evidence reads, makes the evidence image bucket public, creates the private visitor log, and keeps evidence changes owner-only.
+2. Set the Supabase Authentication Site URL and redirect allowlist to the Projects page URL, using `http://localhost:8000/projects.html` and `http://localhost:8000/**` for local preview, or the published Projects URL for production.
 3. Invite the owner in Supabase Authentication > Users. The invitation opens a password setup form on the Projects page. Add the owner's Auth UUID to `project_evidence_admins` from the SQL Editor:
 
    ```sql
@@ -71,23 +71,12 @@ The Projects page requires an approved Supabase account to view evidence or reac
    on conflict do nothing;
    ```
 
-4. Configure Resend and deploy the Edge Functions. Verify a sender domain in Resend, then set these secrets in Supabase Dashboard > Edge Functions > Secrets:
+4. View submitted details in the SQL Editor:
 
-   - `RESEND_API_KEY` — Resend API key; keep it private.
-   - `RESEND_FROM_EMAIL` — sender address verified by Resend.
-   - `OWNER_NOTIFICATION_EMAIL` — enter the owner's inbox address privately in Supabase.
-   - `SITE_URL` — `http://localhost:8000/projects.html` for local preview.
-   - `ALLOWED_ORIGINS` — `http://localhost:8000` for local preview.
-
-   From the workspace root, link the Supabase project and deploy both functions:
-
-   ```powershell
-   supabase link --project-ref fxalcilzjnisutjyapry
-   supabase functions deploy request-evidence-access
-   supabase functions deploy manage-evidence-requests
+   ```sql
+   select display_name, email, viewed_at
+   from public.project_evidence_visits
+   order by viewed_at desc;
    ```
 
-   `supabase/config.toml` keeps public request submission unauthenticated at the gateway while requiring a valid session for owner actions. Supabase injects the service-role key into the Edge Function runtime; do not copy it into the site or share it in chat.
-5. Visitors can now send a request from the Projects page. The owner signs in, reviews it in **Access requests**, and approves or denies it. Approval adds the account to the viewer allowlist and emails an invite or sign-in link using Resend. The Auth redirect allowlist must include the Projects URL.
-6. When publishing, update `SITE_URL`, `ALLOWED_ORIGINS`, and the Supabase Auth Site URL/redirect allowlist to the production site. Do not use the localhost URL for remote viewers.
-7. Keep the project's URL and publishable key in `evidence-config.js`. This key is designed for browser use; database and Storage row-level security policies remain the security boundary.
+5. Keep the project's URL and publishable key in `evidence-config.js`. The form only records visitor details; do not use it to protect confidential evidence.

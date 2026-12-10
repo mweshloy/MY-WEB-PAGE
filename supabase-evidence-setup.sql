@@ -33,6 +33,19 @@ create table if not exists public.project_evidence_viewers (
   user_id uuid primary key references auth.users(id) on delete cascade
 );
 
+create table if not exists public.project_evidence_visits (
+  id uuid primary key default gen_random_uuid(),
+  display_name text not null check (
+    display_name = btrim(display_name)
+    and char_length(display_name) between 1 and 80
+  ),
+  email text not null check (
+    email = lower(email)
+    and char_length(email) between 3 and 254
+  ),
+  viewed_at timestamptz not null default now()
+);
+
 create table if not exists public.project_evidence_reactions (
   evidence_id uuid not null references public.project_evidence(id) on delete cascade,
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -43,9 +56,20 @@ create table if not exists public.project_evidence_reactions (
 alter table public.project_evidence enable row level security;
 alter table public.project_evidence_admins enable row level security;
 alter table public.project_evidence_viewers enable row level security;
+alter table public.project_evidence_visits enable row level security;
 alter table public.project_evidence_reactions enable row level security;
 revoke all on public.project_evidence_admins, public.project_evidence_viewers from anon, authenticated;
 revoke all on public.project_evidence_reactions from anon, authenticated;
+revoke all on public.project_evidence_visits from public, anon, authenticated;
+grant insert (display_name, email) on public.project_evidence_visits to anon, authenticated;
+grant select on public.project_evidence_visits to authenticated;
+
+drop policy if exists "Visitors can record evidence views" on public.project_evidence_visits;
+create policy "Visitors can record evidence views"
+  on public.project_evidence_visits
+  for insert
+  to anon, authenticated
+  with check (true);
 
 create or replace function public.is_project_evidence_admin()
 returns boolean
@@ -81,12 +105,25 @@ grant execute on function public.is_project_evidence_admin() to authenticated;
 revoke all on function public.is_project_evidence_viewer() from public, anon;
 grant execute on function public.is_project_evidence_viewer() to authenticated;
 
+drop policy if exists "Evidence admins can view visitor log" on public.project_evidence_visits;
+create policy "Evidence admins can view visitor log"
+  on public.project_evidence_visits
+  for select
+  to authenticated
+  using (public.is_project_evidence_admin());
+
 revoke all on public.project_evidence from anon;
+grant select on public.project_evidence to anon;
 grant select on public.project_evidence to authenticated;
 grant insert, update, delete on public.project_evidence to authenticated;
 
 drop policy if exists "Public can view project evidence" on public.project_evidence;
 drop policy if exists "Approved viewers can view project evidence" on public.project_evidence;
+create policy "Public can view project evidence"
+  on public.project_evidence
+  for select
+  to anon
+  using (true);
 create policy "Approved viewers can view project evidence"
   on public.project_evidence
   for select
@@ -173,7 +210,7 @@ insert into storage.buckets (
 values (
   'project-evidence',
   'project-evidence',
-  false,
+  true,
   10485760,
   array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 )
@@ -183,14 +220,12 @@ set public = excluded.public,
     allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Approved viewers can view project images" on storage.objects;
-create policy "Approved viewers can view project images"
+drop policy if exists "Public can view project images" on storage.objects;
+create policy "Public can view project images"
   on storage.objects
   for select
-  to authenticated
-  using (
-    bucket_id = 'project-evidence'
-    and public.is_project_evidence_viewer()
-  );
+  to anon, authenticated
+  using (bucket_id = 'project-evidence');
 
 drop policy if exists "Evidence admins can upload project images" on storage.objects;
 create policy "Evidence admins can upload project images"

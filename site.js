@@ -376,12 +376,10 @@ if (evidenceCards.length) {
   const inviteDialog = document.querySelector('#evidence-invite-dialog');
   const inviteForm = document.querySelector('#evidence-invite-form');
   const inviteStatus = document.querySelector('#evidence-invite-status');
-  const accessRequestForm = document.querySelector('#evidence-access-request-form');
-  const accessRequestStatus = document.querySelector('#evidence-request-status');
-  const accessRequestsPanel = document.querySelector('#evidence-request-panel');
-  const accessRequestsStatus = document.querySelector('#evidence-requests-status');
-  const accessRequestsList = document.querySelector('#evidence-requests-list');
+  const visitorForm = document.querySelector('#evidence-visitor-form');
+  const visitorStatus = document.querySelector('#evidence-visitor-status');
   const sessionKey = 'mwesh-project-evidence-access-token';
+  const visitorSessionKey = 'mwesh-project-evidence-view-unlocked';
   const baseUrl = projectEvidenceConfig?.supabaseUrl?.replace(/\/+$/, '');
   const publishableKey = projectEvidenceConfig?.publishableKey;
   const callbackParams = new URLSearchParams(`${location.search.slice(1)}&${location.hash.slice(1)}`);
@@ -396,6 +394,7 @@ if (evidenceCards.length) {
   let accessToken = passwordSetupToken || sessionStorage.getItem(sessionKey) || '';
   let isEvidenceAdmin = false;
   let isEvidenceViewer = false;
+  let hasSubmittedViewerDetails = sessionStorage.getItem(visitorSessionKey) === 'true';
   let currentUserId = '';
 
   if (isAuthCallback || callbackParams.has('access_token') || callbackParams.has('error')) {
@@ -457,7 +456,7 @@ if (evidenceCards.length) {
     isEvidenceViewer = admin || viewer;
     signInButton.hidden = isEvidenceViewer;
     signOutButton.hidden = !isEvidenceViewer;
-    accessRequestsPanel.hidden = !isEvidenceAdmin;
+    visitorForm.hidden = hasSubmittedViewerDetails;
     evidenceCards.forEach((card) => {
       card.querySelector('[data-evidence-form]').hidden = !isEvidenceAdmin;
     });
@@ -467,7 +466,7 @@ if (evidenceCards.length) {
     return path.split('/').map((part) => encodeURIComponent(part)).join('/');
   }
 
-  async function makeEvidenceElement(entry, reaction) {
+  function makeEvidenceElement(entry, reaction) {
     const article = document.createElement('article');
     article.className = 'project-evidence-item';
     const title = document.createElement('h3');
@@ -478,26 +477,8 @@ if (evidenceCards.length) {
       const image = document.createElement('img');
       image.alt = entry.title;
       image.loading = 'lazy';
-      try {
-        const signedObject = await evidenceRequest(
-          `/storage/v1/object/sign/project-evidence/${storageObjectPath(entry.storage_path)}`,
-          { method: 'POST', token: accessToken, body: { expiresIn: 3600 } }
-        );
-        if (!signedObject?.signedURL) throw new Error('Supabase did not return an image URL.');
-        const signedPath = signedObject.signedURL.startsWith('/')
-          ? signedObject.signedURL
-          : `/${signedObject.signedURL}`;
-        image.src = signedObject.signedURL.startsWith('http')
-          ? signedObject.signedURL
-          : signedPath.startsWith('/storage/v1/')
-            ? `${baseUrl}${signedPath}`
-            : `${baseUrl}/storage/v1${signedPath}`;
-        article.append(image);
-      } catch (error) {
-        const message = document.createElement('p');
-        message.textContent = `Image preview could not be loaded: ${error.message}`;
-        article.append(message);
-      }
+      image.src = `${baseUrl}/storage/v1/object/public/project-evidence/${storageObjectPath(entry.storage_path)}`;
+      article.append(image);
     } else if (entry.evidence_type === 'link' && entry.url) {
       const link = document.createElement('a');
       link.className = 'project-evidence-link';
@@ -592,16 +573,17 @@ if (evidenceCards.length) {
   }
 
   async function loadProjectEvidence({ preserveStatus = false } = {}) {
-    if (!isEvidenceViewer || !accessToken) {
+    const canViewEvidence = hasSubmittedViewerDetails || (isEvidenceViewer && accessToken);
+    if (!canViewEvidence) {
       evidenceCards.forEach((card) => {
         const list = card.querySelector('[data-evidence-list]');
         list.replaceChildren();
         const message = document.createElement('p');
         message.className = 'evidence-empty';
-        message.textContent = 'Sign in with an invited account to view evidence.';
+        message.textContent = 'Enter your name and email above to view evidence.';
         list.append(message);
       });
-      if (!preserveStatus) setEvidenceStatus('Sign in with an invited account to view evidence.');
+      if (!preserveStatus) setEvidenceStatus('Enter your name and email above to view evidence.');
       return;
     }
 
@@ -610,11 +592,13 @@ if (evidenceCards.length) {
     try {
       const [entries, reactions] = await Promise.all([
         evidenceRequest(`/rest/v1/project_evidence?${query.toString()}`, { token: accessToken }),
-        evidenceRequest('/rest/v1/rpc/project_evidence_reaction_summary', {
-          method: 'POST',
-          token: accessToken,
-          body: {}
-        })
+        isEvidenceViewer && accessToken
+          ? evidenceRequest('/rest/v1/rpc/project_evidence_reaction_summary', {
+            method: 'POST',
+            token: accessToken,
+            body: {}
+          })
+          : Promise.resolve([])
       ]);
       const reactionByEvidence = new Map(reactions.map((reaction) => [reaction.evidence_id, reaction]));
       await Promise.all(evidenceCards.map(async (card) => {
@@ -626,16 +610,18 @@ if (evidenceCards.length) {
           empty.textContent = 'No evidence added yet.';
           list.replaceChildren(empty);
         } else {
-          const articles = await Promise.all(projectEntries.map((entry) => (
+          const articles = projectEntries.map((entry) => (
             makeEvidenceElement(entry, reactionByEvidence.get(entry.id))
-          )));
+          ));
           list.replaceChildren(...articles);
         }
       }));
       if (!preserveStatus) {
         setEvidenceStatus(isEvidenceAdmin
-          ? 'Owner signed in. Approved viewers can view and react to evidence.'
-          : 'Signed in as a viewer. You can view and react to evidence.');
+          ? 'Owner signed in. Evidence management is enabled.'
+          : isEvidenceViewer && accessToken
+            ? 'Signed in as an approved viewer.'
+            : 'Evidence unlocked for this visit.');
       }
     } catch (error) {
       if (!preserveStatus) setEvidenceStatus(`Project evidence could not be loaded: ${error.message}`, true);
@@ -650,130 +636,38 @@ if (evidenceCards.length) {
     }
   }
 
-  function formatRequestDate(value) {
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
-  }
-
-  function renderAccessRequests(requests) {
-    accessRequestsList.replaceChildren();
-    if (!requests.length) {
-      const empty = document.createElement('p');
-      empty.className = 'evidence-empty';
-      empty.textContent = 'There are no pending access requests.';
-      accessRequestsList.append(empty);
-      return;
-    }
-
-    requests.forEach((request) => {
-      const article = document.createElement('article');
-      article.className = 'evidence-request-item';
-      const details = document.createElement('div');
-      const heading = document.createElement('h3');
-      heading.textContent = request.display_name || request.email;
-      const email = document.createElement('p');
-      email.textContent = request.email;
-      details.append(heading, email);
-      if (request.message) {
-        const message = document.createElement('p');
-        message.textContent = request.message;
-        details.append(message);
-      }
-      const submitted = document.createElement('time');
-      submitted.dateTime = request.submitted_at;
-      submitted.textContent = formatRequestDate(request.submitted_at);
-      details.append(submitted);
-
-      const actions = document.createElement('div');
-      actions.className = 'evidence-request-actions';
-      ['approve', 'deny'].forEach((action) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.dataset.requestAction = action;
-        button.dataset.requestId = request.id;
-        button.textContent = action === 'approve' ? 'Approve & invite' : 'Deny';
-        actions.append(button);
-      });
-      article.append(details, actions);
-      accessRequestsList.append(article);
-    });
-  }
-
-  async function loadAccessRequests() {
-    if (!isEvidenceAdmin || !accessToken) {
-      accessRequestsList.replaceChildren();
-      accessRequestsStatus.textContent = '';
-      return;
-    }
-
-    accessRequestsStatus.style.color = 'var(--muted)';
-    accessRequestsStatus.textContent = 'Loading requests…';
-    try {
-      const result = await evidenceRequest('/functions/v1/manage-evidence-requests', {
-        method: 'POST',
-        token: accessToken,
-        body: { action: 'list' }
-      });
-      if (!Array.isArray(result?.requests)) throw new Error('The server returned an invalid request list.');
-      renderAccessRequests(result.requests);
-      accessRequestsStatus.textContent = '';
-    } catch (error) {
-      accessRequestsStatus.textContent = `Requests could not be loaded: ${error.message}`;
-      accessRequestsStatus.style.color = 'var(--ember)';
-    }
-  }
-
-  async function submitAccessRequest(form) {
+  async function registerEvidenceVisitor(form) {
     const submitButton = form.querySelector('button[type="submit"]');
-    const status = accessRequestStatus;
     if (form.elements.website.value.trim()) {
-      status.textContent = 'If your request is approved, the owner will contact you by email.';
+      visitorStatus.textContent = 'Your details could not be recorded.';
       return;
     }
 
     submitButton.disabled = true;
-    status.style.color = 'var(--muted)';
-    status.textContent = 'Sending your request…';
+    visitorStatus.style.color = 'var(--muted)';
+    visitorStatus.textContent = 'Recording your details…';
     try {
-      const result = await evidenceRequest('/functions/v1/request-evidence-access', {
+      await evidenceRequest('/rest/v1/project_evidence_visits', {
         method: 'POST',
         body: {
-          name: form.elements['request-name'].value.trim(),
-          email: form.elements['request-email'].value.trim(),
-          message: form.elements['request-message'].value.trim(),
-          website: form.elements.website.value.trim()
-        }
+          display_name: form.elements['display-name'].value.trim(),
+          email: form.elements.email.value.trim().toLowerCase()
+        },
+        headers: { Prefer: 'return=minimal' }
       });
-      form.reset();
-      status.textContent = result.message || 'Your request was sent. The owner will email you if it is approved.';
     } catch (error) {
-      status.style.color = 'var(--ember)';
-      status.textContent = `Request could not be sent: ${error.message}`;
-    } finally {
+      visitorStatus.style.color = 'var(--ember)';
+      visitorStatus.textContent = `Your details could not be recorded: ${error.message}`;
       submitButton.disabled = false;
+      return;
     }
-  }
-
-  async function handleAccessRequestAction(button) {
-    const action = button.dataset.requestAction;
-    const requestId = button.dataset.requestId;
-    const buttons = Array.from(button.closest('.evidence-request-item').querySelectorAll('button'));
-    buttons.forEach((item) => { item.disabled = true; });
-    accessRequestsStatus.style.color = 'var(--muted)';
-    accessRequestsStatus.textContent = action === 'approve' ? 'Approving and sending the invitation…' : 'Denying request…';
-    try {
-      const result = await evidenceRequest('/functions/v1/manage-evidence-requests', {
-        method: 'POST',
-        token: accessToken,
-        body: { action, requestId }
-      });
-      await loadAccessRequests();
-      accessRequestsStatus.textContent = result.message || 'Request updated.';
-    } catch (error) {
-      accessRequestsStatus.style.color = 'var(--ember)';
-      accessRequestsStatus.textContent = `Request could not be updated: ${error.message}`;
-      buttons.forEach((item) => { item.disabled = false; });
-    }
+    form.reset();
+    form.hidden = true;
+    hasSubmittedViewerDetails = true;
+    sessionStorage.setItem(visitorSessionKey, 'true');
+    visitorStatus.textContent = 'Your details were recorded.';
+    submitButton.disabled = false;
+    await loadProjectEvidence();
   }
 
   function updateEvidenceForm(form) {
@@ -893,14 +787,9 @@ if (evidenceCards.length) {
     updateEvidenceForm(form);
   });
 
-  accessRequestForm.addEventListener('submit', (event) => {
+  visitorForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    submitAccessRequest(accessRequestForm);
-  });
-  document.querySelector('#evidence-requests-refresh').addEventListener('click', loadAccessRequests);
-  accessRequestsList.addEventListener('click', (event) => {
-    const button = event.target instanceof Element ? event.target.closest('[data-request-action]') : null;
-    if (button) handleAccessRequestAction(button);
+    registerEvidenceVisitor(visitorForm);
   });
 
   signInButton.addEventListener('click', () => {
@@ -935,7 +824,6 @@ if (evidenceCards.length) {
       inviteForm.reset();
       inviteDialog.close();
       await loadProjectEvidence();
-      await loadAccessRequests();
     } catch (error) {
       inviteStatus.textContent = `Password setup failed: ${error.message}`;
     } finally {
@@ -962,7 +850,6 @@ if (evidenceCards.length) {
       loginDialog.close();
       setEvidenceAccess(access);
       await loadProjectEvidence();
-      await loadAccessRequests();
     } catch (error) {
       loginStatus.textContent = `Sign-in failed: ${error.message}`;
     } finally {
@@ -971,7 +858,7 @@ if (evidenceCards.length) {
   });
 
   signOutButton.addEventListener('click', async () => {
-    let status = 'Signed out. Sign in with an invited account to view evidence.';
+    let status = 'Signed out. Evidence remains available for this visit.';
     try {
       await evidenceRequest('/auth/v1/logout', { method: 'POST', token: accessToken });
     } catch (error) {
@@ -982,7 +869,6 @@ if (evidenceCards.length) {
     sessionStorage.removeItem(sessionKey);
     setEvidenceAccess();
     await loadProjectEvidence();
-    await loadAccessRequests();
     setEvidenceStatus(status);
   });
 
@@ -1023,7 +909,6 @@ if (evidenceCards.length) {
           setEvidenceStatus('Signed in from your email link. You can now view and react to evidence.');
         }
         await loadProjectEvidence();
-        await loadAccessRequests();
         return;
       }
       await loadProjectEvidence({ preserveStatus: true });

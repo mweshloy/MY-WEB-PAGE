@@ -91,37 +91,18 @@ body.light .site-header { background: rgba(243, 240, 232, 0.94); }
 .evidence-admin-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 0 7%; }
 .evidence-admin-bar .btn { min-height: 42px; }
 #evidence-status { margin: 0; color: var(--muted); font-size: 12px; }
-.evidence-access-request, .evidence-request-panel { margin: 24px 7% 0; padding: 22px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.evidence-access-request { margin: 24px 7% 0; padding: 22px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 .evidence-access-request { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .8fr); gap: 28px; align-items: start; }
-.evidence-access-request h2, .evidence-request-panel h2 { margin: 0 0 8px; font-size: 22px; }
+.evidence-access-request h2 { margin: 0 0 8px; font-size: 22px; }
 .evidence-access-request > div > p:last-child { max-width: 420px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.evidence-access-request .eyebrow, .evidence-request-panel .eyebrow { margin: 0 0 10px; }
-.evidence-request-options { display: grid; gap: 16px; min-width: 0; }
-#evidence-access-request-form { display: grid; gap: 10px; }
-#evidence-access-request-form label { display: grid; gap: 5px; color: var(--muted); font-size: 11px; }
-#evidence-access-request-form input, #evidence-access-request-form textarea { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 5px; background: var(--background); color: var(--text); padding: 9px; }
-#evidence-access-request-form input { min-height: 40px; }
-#evidence-access-request-form textarea { resize: vertical; }
-#evidence-access-request-form button { justify-self: start; min-height: 40px; }
-#evidence-request-status, #evidence-requests-status { min-height: 18px; margin: 0; color: var(--muted); font-size: 11px; }
-.evidence-request-whatsapp { display: grid; gap: 7px; padding: 15px; border: 1px solid var(--line); border-radius: 6px; background: var(--background); }
-.evidence-request-whatsapp .eyebrow { margin: 0; color: var(--teal); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
-.evidence-request-whatsapp h3 { margin: 0; font-size: 16px; }
-.evidence-request-whatsapp > p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
-.evidence-request-whatsapp .btn { justify-self: start; min-height: 40px; margin-top: 4px; border-color: var(--teal); background: transparent; color: var(--text); font-size: 12px; }
-.evidence-request-whatsapp .btn:hover { border-color: var(--teal); color: var(--teal); }
-.evidence-request-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
-.evidence-request-panel[hidden] { display: none; }
-.evidence-request-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.evidence-requests-list { display: grid; gap: 8px; }
-.evidence-request-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--background); }
-.evidence-request-item h3 { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
-.evidence-request-item p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
-.evidence-request-item time { color: var(--muted); font-size: 10px; }
-.evidence-request-actions { display: flex; align-items: center; gap: 6px; }
-.evidence-request-actions button { min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; background: transparent; color: var(--text); cursor: pointer; font-size: 11px; }
-.evidence-request-actions [data-request-action="approve"] { border-color: var(--teal); color: var(--teal); }
-.evidence-request-actions [data-request-action="deny"] { color: var(--ember); }
+.evidence-access-request .eyebrow { margin: 0 0 10px; }
+#evidence-visitor-form { display: grid; gap: 10px; }
+#evidence-visitor-form label { display: grid; gap: 5px; color: var(--muted); font-size: 11px; }
+#evidence-visitor-form input { width: 100%; min-width: 0; min-height: 40px; border: 1px solid var(--line); border-radius: 5px; background: var(--background); color: var(--text); padding: 9px; }
+#evidence-visitor-form button { justify-self: start; min-height: 40px; }
+#evidence-visitor-status { min-height: 18px; margin: 0; color: var(--muted); font-size: 11px; }
+.evidence-privacy-note { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.evidence-visitor-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
 .project-evidence-list { display: grid; gap: 10px; margin-top: 20px; }
 .evidence-empty { margin: 0; color: var(--muted); font-size: 12px; }
 .project-evidence-item { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
@@ -547,10 +528,8 @@ img, svg, canvas, video { max-width: 100%; }
 
 @media (max-width:650px) {
   .evidence-admin-bar { align-items: flex-start; padding-inline: 16px; }
-  .evidence-access-request, .evidence-request-panel { margin-inline: 16px; padding: 16px; }
+  .evidence-access-request { margin-inline: 16px; padding: 16px; }
   .evidence-access-request { grid-template-columns: 1fr; gap: 18px; }
-  .evidence-request-item { grid-template-columns: 1fr; }
-  .evidence-request-actions { justify-content: flex-start; }
   .project-grid { grid-template-columns: minmax(0, 1fr); }
   .project-visual { height: 210px; }
   .page-tools .page-hero { min-height: 140px; }

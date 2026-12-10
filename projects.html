@@ -35,22 +35,30 @@
         <h2 id="evidence-request-title">Request access to view</h2>
         <p>Send a request to the owner. You will only be able to view evidence after approval.</p>
       </div>
-      <form id="evidence-access-request-form">
-        <label>Your name
-          <input name="request-name" type="text" maxlength="80" autocomplete="name" required>
-        </label>
-        <label>Email
-          <input name="request-email" type="email" maxlength="254" autocomplete="email" required>
-        </label>
-        <label>Message (optional)
-          <textarea name="request-message" rows="3" maxlength="500"></textarea>
-        </label>
-        <label class="evidence-request-honeypot" aria-hidden="true">Leave this field empty
-          <input name="website" type="text" tabindex="-1" autocomplete="off">
-        </label>
-        <button class="btn btn-primary" type="submit">Send access request</button>
-        <p id="evidence-request-status" role="status" aria-live="polite"></p>
-      </form>
+      <div class="evidence-request-options">
+        <form id="evidence-access-request-form">
+          <label>Your name
+            <input name="request-name" type="text" maxlength="80" autocomplete="name" required>
+          </label>
+          <label>Email
+            <input name="request-email" type="email" maxlength="254" autocomplete="email" required>
+          </label>
+          <label>Message (optional)
+            <textarea name="request-message" rows="3" maxlength="500"></textarea>
+          </label>
+          <label class="evidence-request-honeypot" aria-hidden="true">Leave this field empty
+            <input name="website" type="text" tabindex="-1" autocomplete="off">
+          </label>
+          <button class="btn btn-primary" type="submit">Send access request</button>
+          <p id="evidence-request-status" role="status" aria-live="polite"></p>
+        </form>
+        <aside class="evidence-request-whatsapp" aria-labelledby="evidence-whatsapp-title">
+          <p class="eyebrow">Alternative contact</p>
+          <h3 id="evidence-whatsapp-title">Prefer WhatsApp?</h3>
+          <p>Start a chat with a ready-made request. Add your name, the project, and the email for your viewer account. You choose whether to send it; access is still granted only after approval.</p>
+          <a class="btn btn-outline" href="https://wa.me/254732072391?text=Hello%2C%20I%27d%20like%20to%20request%20access%20to%20the%20private%20project%20evidence.%0AName%3A%20%0AEmail%20for%20my%20viewer%20account%3A%20%0AProject(s)%20I%27m%20interested%20in%3A%20%0AThank%20you." target="_blank" rel="noopener noreferrer">Continue in WhatsApp <span aria-hidden="true">↗</span></a>
+        </aside>
+      </div>
     </section>
 
     <section class="evidence-request-panel" id="evidence-request-panel" aria-labelledby="evidence-requests-title" hidden>
